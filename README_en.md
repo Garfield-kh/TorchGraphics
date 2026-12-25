@@ -18,6 +18,26 @@ TorchGraphics is a focused deterministic rendering library (perspective rasteriz
 | `textured` | Perspective-correct mipmapped 2D/cube texturing + clay shading + depth & IDs | `torchgraphics.pure_torch` (`raster` + `tex`) | Ascend NPU: `torchgraphics.npu_raster` (Ascend C / ACLNN batched rasterizer)<br/>NVIDIA GPU: `torchgraphics.gpu_triton.t2x4` (Triton rasterizer) | Geometry- and semantic-driven control, fast batched rendering |
 | `lit` | Textured + multi-light Blinn-Phong shading + shadow maps + optional 4x MSAA (plus 1-layer alpha & planar reflection via `glfast_lb4`) | `torchgraphics.pure_torch` (`glfixed_fast` opaque; `glfast_lb4` w/ 1-layer alpha & reflection) | Ascend NPU: `torchgraphics.npu_visibility` (single-kernel Ascend C tiled visibility + host C++ CSR, bit-exact with PyTorch)<br/>NVIDIA GPU: `torchgraphics.gpu_triton.lit_*` (low-level Triton composition kernels) | Appearance-sensitive vision tasks requiring lighting, shadows, and AA |
 
+## Visual Comparison
+
+Same episode and camera view. Left to right: simulator `Native`, `GPU textured clay` (`textured`), `GPU lit` (`lit`), `NPU textured clay` (`textured`), and `NPU lit` (`lit`).
+
+**LIBERO (MuJoCo)**
+
+<img src="assets/compare/libero_compare.gif" width="100%" alt="LIBERO comparison">
+
+**RoboCasa (MuJoCo)**
+
+<img src="assets/compare/robocasa_compare.gif" width="100%" alt="RoboCasa comparison">
+
+**MetaWorld (MuJoCo)**
+
+<img src="assets/compare/metaworld_compare.gif" width="100%" alt="MetaWorld comparison">
+
+**ManiSkill3 (SAPIEN)**
+
+<img src="assets/compare/maniskill3_compare.gif" width="100%" alt="ManiSkill3 comparison">
+
 ## Reference Software Stack & Compatibility
 
 | Component | Reference Ascend NPU Host (Atlas A2 / 910B3) | Reference NVIDIA GPU Host (A800) |
@@ -147,6 +167,7 @@ TorchGraphics/
 ├── NOTICE                          # Trademark & third-party provenance attributions
 ├── README.md                       # Simplified Chinese README (default)
 ├── README_en.md                    # English README
+├── assets/compare/                 # Native vs GPU / Ascend NPU comparison GIFs
 ├── pyproject.toml
 ├── requirements.txt
 ├── scripts/

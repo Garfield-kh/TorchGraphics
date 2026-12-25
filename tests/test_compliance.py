@@ -41,9 +41,13 @@ FORBIDDEN_PATTERNS = [
 ]
 
 HEADER_EXTS = {".py", ".cpp", ".h", ".sh"}
+DOC_MEDIA_EXTS = {".gif", ".png", ".jpg", ".jpeg", ".webp", ".svg"}
 
 
 class ComplianceGateTest(unittest.TestCase):
+    def _is_doc_media(self, rel: Path) -> bool:
+        return len(rel.parts) >= 2 and rel.parts[0] == "assets" and rel.suffix.lower() in DOC_MEDIA_EXTS
+
     def _iter_repo_files(self):
         for p in sorted(REPO_ROOT.rglob("*")):
             if not p.is_file():
@@ -57,6 +61,8 @@ class ComplianceGateTest(unittest.TestCase):
         binaries = []
         for p, rel in self._iter_repo_files():
             self.assertNotIn("makeself", rel.as_posix().lower(), f"Forbidden vendored packaging tool: {rel}")
+            if self._is_doc_media(rel):
+                continue
             data = p.read_bytes()
             if b"\x00" in data[:4096]:
                 binaries.append(rel.as_posix())
@@ -65,7 +71,7 @@ class ComplianceGateTest(unittest.TestCase):
     def test_zero_forbidden_strings(self) -> None:
         hits = []
         for p, rel in self._iter_repo_files():
-            if rel.as_posix() == "tests/test_compliance.py":
+            if rel.as_posix() == "tests/test_compliance.py" or self._is_doc_media(rel):
                 continue
             text = p.read_text(encoding="utf-8", errors="replace")
             for pat in FORBIDDEN_PATTERNS:
@@ -78,6 +84,8 @@ class ComplianceGateTest(unittest.TestCase):
         missing_headers = []
         trailing_ws = []
         for p, rel in self._iter_repo_files():
+            if self._is_doc_media(rel):
+                continue
             text = p.read_text(encoding="utf-8")
             if p.suffix in HEADER_EXTS or p.name == "CMakeLists.txt":
                 head = "\n".join(text.splitlines()[:25])

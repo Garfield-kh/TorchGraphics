@@ -18,6 +18,26 @@ TorchGraphics 专注于面向三维仿真场景的确定性图形渲染（透视
 | `textured`（贴图） | 透视校正 Mipmap 贴图（2D / 立方体贴图）+ 基础明暗 + 深度与 ID | `torchgraphics.pure_torch`（`raster` + `tex`） | 昇腾 NPU：`torchgraphics.npu_raster`（Ascend C / ACLNN 批处理光栅）<br/>NVIDIA GPU：`torchgraphics.gpu_triton.t2x4`（Triton 光栅核） | 几何与语义驱动策略、轻量快速渲染 |
 | `lit`（完整光影） | 贴图 + 多光源 Blinn-Phong 着色 + Shadow Map + 可选 4× MSAA（`glfast_lb4` 另支持单层透明与平面反射） | `torchgraphics.pure_torch`（`glfixed_fast` 不透明光影；`glfast_lb4` 含单层透明与平面反射） | 昇腾 NPU：`torchgraphics.npu_visibility`（单核 Ascend C 分块可见性 + 宿主 C++ CSR，与纯 PyTorch 逐位一致）<br/>NVIDIA GPU：`torchgraphics.gpu_triton.lit_*`（底层 Triton 合成核） | 对光照、阴影与抗锯齿敏感的视觉任务 |
 
+## 画质与模式对比
+
+同一局、同一相机。从左到右依次为：仿真器原生（`Native`）、GPU 贴图（`textured`）、GPU 完整光影（`lit`）、昇腾 NPU 贴图（`textured`）、昇腾 NPU 完整光影（`lit`）。
+
+**LIBERO（MuJoCo）**
+
+<img src="assets/compare/libero_compare.gif" width="100%" alt="LIBERO comparison">
+
+**RoboCasa（MuJoCo）**
+
+<img src="assets/compare/robocasa_compare.gif" width="100%" alt="RoboCasa comparison">
+
+**MetaWorld（MuJoCo）**
+
+<img src="assets/compare/metaworld_compare.gif" width="100%" alt="MetaWorld comparison">
+
+**ManiSkill3（SAPIEN）**
+
+<img src="assets/compare/maniskill3_compare.gif" width="100%" alt="ManiSkill3 comparison">
+
 ## 参考软件栈与版本说明
 
 | 组件 | 参考昇腾 NPU 环境（Atlas A2 / 910B3） | 参考 NVIDIA GPU 环境（A800） |
@@ -146,6 +166,7 @@ TorchGraphics/
 ├── NOTICE                          # 商标声明与第三方开源来源归属
 ├── README.md                       # 简体中文文档（默认）
 ├── README_en.md                    # 英文文档
+├── assets/compare/                 # 原生 vs GPU / 昇腾 NPU 渲染对比动图
 ├── pyproject.toml
 ├── requirements.txt
 ├── scripts/
