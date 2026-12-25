@@ -15,9 +15,10 @@
 cmake_minimum_required(VERSION 3.16)
 project(LiberoTileVisibility LANGUAGES C CXX)
 
-set(ASCEND_CANN_PACKAGE_PATH "/usr/local/Ascend/cann-8.5.2" CACHE PATH "CANN Toolkit")
+set(ASCEND_CANN_PACKAGE_PATH "/usr/local/Ascend/ascend-toolkit/latest" CACHE PATH "CANN Toolkit")
 set(SOC_VERSION "Ascend910B3" CACHE STRING "Target device ABI")
-include("${ASCEND_CANN_PACKAGE_PATH}/aarch64-linux/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+set(ASCEND_HOST_ARCH "${CMAKE_SYSTEM_PROCESSOR}-linux")
+include("${ASCEND_CANN_PACKAGE_PATH}/${ASCEND_HOST_ARCH}/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
 
 ascendc_library(libero_vis SHARED tile_visibility_lb.cpp)
 ascendc_compile_options(libero_vis PRIVATE -ffp-contract=off -fno-fast-math)

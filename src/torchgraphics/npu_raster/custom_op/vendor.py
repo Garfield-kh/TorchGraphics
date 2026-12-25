@@ -21,6 +21,7 @@ so no third-party packaging tools are vendored in this repository.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 from pathlib import Path
 from shutil import copytree
@@ -32,9 +33,13 @@ set -euo pipefail
 cann_path=$1
 install_dir=$2
 if [ -f "$cann_path/set_env.sh" ]; then
+    set +u
     source "$cann_path/set_env.sh"
+    set -u
 elif [ -f "$cann_path/bin/setenv.bash" ]; then
+    set +u
     source "$cann_path/bin/setenv.bash"
+    set -u
 fi
 export ASCEND_HOME_PATH="$cann_path"
 export BASE_LIBS_PATH="$cann_path"
@@ -65,7 +70,7 @@ def _resolve_cann_template(cann_path: Path) -> tuple[Path, Path]:
             return root.resolve(), cand.resolve()
     raise FileNotFoundError(
         f"CANN Ascend C operator template not found under {cann_path}. "
-        "Install CANN Toolkit (tested on CANN 8.5.2) and pass --cann-path <CANN_ROOT>."
+        "Install CANN Toolkit (tested on CANN 8.5.2 / 9.1.0) and pass --cann-path <CANN_ROOT>."
     )
 
 
@@ -101,6 +106,13 @@ def build_vendor(
 
     if project.exists() or install.exists():
         raise ValueError(f"Choose a new build output directory: {output}")
+
+    missing_opc_deps = [pkg for pkg in ("decorator", "attrs", "cloudpickle") if importlib.util.find_spec(pkg) is None]
+    if missing_opc_deps:
+        raise RuntimeError(
+            f"CANN opc kernel compiler requires Python packages {missing_opc_deps} in {sys.executable}. "
+            f"Install them first (e.g. `{sys.executable} -m pip install {' '.join(missing_opc_deps)}`)."
+        )
 
     resolved_cann_root, template_root = _resolve_cann_template(cann_root)
     copytree(source, project)

@@ -109,7 +109,7 @@ lit_out = render_view(
 
 ### 3. Build & Activate Ascend C Operators on an Ascend NPU Host (Optional)
 
-No precompiled `.so` binaries or third-party packaging scripts are distributed in this repository. At build time, `torchgraphics.npu_raster.custom_op.vendor` copies `cmake/` and `scripts/` directly from your locally installed CANN toolkit (`$ASCEND_HOME_PATH/tools/op_project_templates/ascendc/customize`) and passes `-DASCEND_CANN_PACKAGE_PATH` and `-DASCEND_COMPUTE_UNIT` explicitly to CMake; `npu_visibility` compiles directly via `$ASCEND_HOME_PATH/aarch64-linux/tikcpp/ascendc_kernel_cmake/ascendc.cmake`.
+No precompiled `.so` binaries or third-party packaging scripts are distributed in this repository. At build time, `torchgraphics.npu_raster.custom_op.vendor` copies `cmake/` and `scripts/` directly from your locally installed CANN toolkit (`$ASCEND_HOME_PATH/tools/op_project_templates/ascendc/customize`) and passes `-DASCEND_CANN_PACKAGE_PATH` and `-DASCEND_COMPUTE_UNIT` explicitly to CMake; `npu_visibility` compiles directly via `$ASCEND_HOME_PATH/${CMAKE_SYSTEM_PROCESSOR}-linux/tikcpp/ascendc_kernel_cmake/ascendc.cmake`. Building `npu_raster` via host CANN `opc` requires standard CANN Python packages (`decorator`, `attrs`, `cloudpickle`, `scipy`, `sympy`, `psutil`) in the active Python environment.
 
 Target controls:
 - `ASCEND_COMPUTE_UNIT` (default `ascend910b`) targets `npu_raster` (ACLNN batched rasterization) builds.
@@ -119,10 +119,9 @@ Target controls:
 # Preview exact build commands without running CMake
 DRY_RUN=1 ./scripts/build_npu_ops.sh
 
-# Build both Ascend rasterization and tiled-visibility libraries on Atlas A2 (910B3)
-source /usr/local/Ascend/cann-8.5.2/set_env.sh
-BUILD_TARGET=all CANN_PATH=/usr/local/Ascend/cann-8.5.2 \
-  ASCEND_COMPUTE_UNIT=ascend910b SOC_VERSION=Ascend910B3 \
+# Build both Ascend rasterization and tiled-visibility libraries on Atlas A2 (910B3; CANN 8.5.2 / 9.1.0)
+source /usr/local/Ascend/ascend-toolkit/latest/set_env.sh
+BUILD_TARGET=all ASCEND_COMPUTE_UNIT=ascend910b SOC_VERSION=Ascend910B3 \
   ./scripts/build_npu_ops.sh
 ```
 
@@ -144,7 +143,7 @@ from torchgraphics.npu_visibility import install
 
 backend = install(
     cull_exempt,
-    library="./build_ascend/ascend_visibility/liblibero_vis.so",
+    library="./build_ascend/ascend_visibility/lib/liblibero_vis.so",
     host_csr_library="./build_ascend/ascend_visibility/libhost_csr_lb.so",
     csr="cpp",
     validate=True,  # optional same-card bit-exactness check vs pure PyTorch

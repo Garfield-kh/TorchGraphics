@@ -19,7 +19,19 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
-CANN_PATH="${CANN_PATH:-${ASCEND_HOME_PATH:-${ASCEND_TOOLKIT_HOME:-/usr/local/Ascend/cann-8.5.2}}}"
+if [[ -z "${CANN_PATH:-}" ]]; then
+    if [[ -n "${ASCEND_HOME_PATH:-}" ]]; then
+        CANN_PATH="$ASCEND_HOME_PATH"
+    elif [[ -n "${ASCEND_TOOLKIT_HOME:-}" ]]; then
+        CANN_PATH="$ASCEND_TOOLKIT_HOME"
+    elif [[ -d "/usr/local/Ascend/ascend-toolkit/latest" ]]; then
+        CANN_PATH="/usr/local/Ascend/ascend-toolkit/latest"
+    elif [[ -d "/usr/local/Ascend/cann" ]]; then
+        CANN_PATH="/usr/local/Ascend/cann"
+    else
+        CANN_PATH="/usr/local/Ascend/cann-8.5.2"
+    fi
+fi
 # Target controls:
 #   ASCEND_COMPUTE_UNIT targets Ascend ACLNN rasterization operator builds (e.g. ascend910b)
 #   SOC_VERSION targets Ascend C tiled-visibility single-kernel builds (e.g. Ascend910B3)
@@ -49,11 +61,16 @@ fi
 
 if [[ "$DRY_RUN" != "1" ]]; then
     if [[ -f "$CANN_PATH/set_env.sh" ]]; then
+        # CANN set_env.sh may reference unset LD_LIBRARY_PATH/PYTHONPATH/CMAKE_PREFIX_PATH.
+        set +u
         # shellcheck disable=SC1091
         source "$CANN_PATH/set_env.sh"
+        set -u
     elif [[ -f "$CANN_PATH/bin/setenv.bash" ]]; then
+        set +u
         # shellcheck disable=SC1091
         source "$CANN_PATH/bin/setenv.bash"
+        set -u
     else
         echo "CANN environment script not found under $CANN_PATH" >&2
         exit 1
@@ -87,4 +104,11 @@ if [[ "$BUILD_TARGET" == "visibility" || "$BUILD_TARGET" == "all" ]]; then
         -DSOC_VERSION="$SOC_VERSION"
     run_cmd env ASCEND_RT_VISIBLE_DEVICES= CUDA_VISIBLE_DEVICES= cmake --build "$VIS_OUT" --parallel "$JOBS"
     run_cmd g++ -O3 -shared -fPIC "$VIS_SRC/host_csr_lb.cpp" -o "$VIS_OUT/libhost_csr_lb.so"
+    if [[ "$DRY_RUN" != "1" ]]; then
+        if [[ ! -f "$VIS_OUT/lib/liblibero_vis.so" || ! -f "$VIS_OUT/libhost_csr_lb.so" ]]; then
+            echo "Visibility build artifacts missing under $VIS_OUT" >&2
+            exit 1
+        fi
+        echo "Built visibility libraries: $VIS_OUT/lib/liblibero_vis.so and $VIS_OUT/libhost_csr_lb.so"
+    fi
 fi

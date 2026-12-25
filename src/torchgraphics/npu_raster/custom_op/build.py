@@ -32,12 +32,24 @@ def build(output, cann_path, *, jobs: int = 4, compute_unit: str = "ascend910b",
     return build_vendor(_PROJECT, output, cann_path, jobs=jobs, compute_unit=compute_unit, dry_run=dry_run)
 
 
+def _default_cann_path() -> str:
+    for candidate in (
+        os.environ.get("ASCEND_HOME_PATH"),
+        os.environ.get("ASCEND_TOOLKIT_HOME"),
+        "/usr/local/Ascend/ascend-toolkit/latest",
+        "/usr/local/Ascend/cann",
+    ):
+        if candidate and Path(candidate).is_dir():
+            return candidate
+    return "/usr/local/Ascend/cann-8.5.2"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, prog="torchgraphics-build-ops")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument(
         "--cann-path",
-        default=os.environ.get("ASCEND_HOME_PATH") or os.environ.get("ASCEND_TOOLKIT_HOME") or "/usr/local/Ascend/cann-8.5.2",
+        default=_default_cann_path(),
     )
     parser.add_argument("--jobs", type=int, default=4, help="CMake parallel jobs (default: 4)")
     parser.add_argument(

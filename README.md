@@ -109,7 +109,7 @@ lit_out = render_view(
 
 ### 3. 在昇腾 NPU 宿主机本地编译与启用 Ascend C 算子（可选加速）
 
-本仓库不分发任何预编译 `.so` 二进制文件或第三方 GPL 打包脚本。构建期由 `torchgraphics.npu_raster.custom_op.vendor` 直接从本机已安装的 CANN 工具链（`$ASCEND_HOME_PATH/tools/op_project_templates/ascendc/customize`）复制 CMake 模板并通过命令行显式传入 CANN 路径与目标计算单元；`npu_visibility` 直接通过 `$ASCEND_HOME_PATH/aarch64-linux/tikcpp/ascendc_kernel_cmake/ascendc.cmake` 编译。
+本仓库不分发任何预编译 `.so` 二进制文件或第三方 GPL 打包脚本。构建期由 `torchgraphics.npu_raster.custom_op.vendor` 直接从本机已安装的 CANN 工具链（`$ASCEND_HOME_PATH/tools/op_project_templates/ascendc/customize`）复制 CMake 模板并通过命令行显式传入 CANN 路径与目标计算单元；`npu_visibility` 直接通过 `$ASCEND_HOME_PATH/${CMAKE_SYSTEM_PROCESSOR}-linux/tikcpp/ascendc_kernel_cmake/ascendc.cmake` 编译。编译 `npu_raster` 时宿主机 CANN `opc` 工具链需要当前 Python 环境具备 `decorator`、`attrs`、`cloudpickle`、`scipy`、`sympy`、`psutil` 等基础包。
 
 目标芯片参数说明：
 - `ASCEND_COMPUTE_UNIT`（默认 `ascend910b`）：控制 `npu_raster`（ACLNN 批处理光栅算子）目标芯片；
@@ -119,10 +119,9 @@ lit_out = render_view(
 # 仅预览编译命令（不执行 CMake）
 DRY_RUN=1 ./scripts/build_npu_ops.sh
 
-# 在 Atlas A2（910B3）宿主机同时编译光栅算子与分块可见性算子
-source /usr/local/Ascend/cann-8.5.2/set_env.sh
-BUILD_TARGET=all CANN_PATH=/usr/local/Ascend/cann-8.5.2 \
-  ASCEND_COMPUTE_UNIT=ascend910b SOC_VERSION=Ascend910B3 \
+# 在 Atlas A2（910B3）宿主机同时编译光栅算子与分块可见性算子（兼容 CANN 8.5.2 / 9.1.0）
+source /usr/local/Ascend/ascend-toolkit/latest/set_env.sh
+BUILD_TARGET=all ASCEND_COMPUTE_UNIT=ascend910b SOC_VERSION=Ascend910B3 \
   ./scripts/build_npu_ops.sh
 ```
 
@@ -143,7 +142,7 @@ from torchgraphics.npu_visibility import install
 
 backend = install(
     cull_exempt,
-    library="./build_ascend/ascend_visibility/liblibero_vis.so",
+    library="./build_ascend/ascend_visibility/lib/liblibero_vis.so",
     host_csr_library="./build_ascend/ascend_visibility/libhost_csr_lb.so",
     csr="cpp",
     validate=True,  # 可选：开启同卡逐位一致性校验

@@ -317,7 +317,12 @@ def build_candidate(original, primary):
 
 def install(cull_exempt, library=None, cpu_library=None, validate=False, blocks=40,
             csr="device", cross_check=0, host_csr_library=None):
-    """Replace cull_exempt._vis_ms. Returns the backend so its per-call records can be read."""
+    """Replace cull_exempt._vis_ms and ensure cull_exempt hooks are active.
+
+    Returns the backend so its per-call records can be read.
+    """
+    if callable(getattr(cull_exempt, "install", None)):
+        cull_exempt.install()
     backend = LiberoTileVisibility(library, cpu_library, blocks, csr, cross_check,
                                    host_csr_library)
     original = cull_exempt._vis_ms

@@ -37,7 +37,7 @@ from torchgraphics.npu_raster.custom_op import build as raster_build
 from torchgraphics.npu_raster.loaders import sapien_materials
 from torchgraphics.npu_raster.runtime import manifest as raster_manifest
 from torchgraphics.npu_visibility import lb_ascendc, lb_csr
-from torchgraphics.pure_torch import glfixed, glfixed_fast, raster
+from torchgraphics.pure_torch import cull_exempt, glfast_lb3, glfixed, glfixed_fast, raster
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -182,6 +182,18 @@ class ImportsCliAndHooksTest(unittest.TestCase):
             16,
         )
         self.assertEqual(tuple(boxes.shape), (0, 4))
+
+        # install() must automatically wire cull_exempt into glfixed_fast.vis_ms.
+        orig_gff = glfixed_fast.vis_ms
+        orig_g3 = glfast_lb3.vis2
+        orig_ce = cull_exempt._vis_ms
+        try:
+            lb_ascendc.install(cull_exempt, library=None, cpu_library=None, csr="device", validate=False)
+            self.assertIs(glfixed_fast.vis_ms, cull_exempt.vis_ms)
+        finally:
+            glfixed_fast.vis_ms = orig_gff
+            glfast_lb3.vis2 = orig_g3
+            cull_exempt._vis_ms = orig_ce
 
     def test_sapien2_no_material_sentinel(self) -> None:
         episode = SimpleNamespace(
