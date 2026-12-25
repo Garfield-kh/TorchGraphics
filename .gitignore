@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.a
+*.run
+build/
+build_out/
+/build_ascend/
+dist/
+*.egg-info/
+.pytest_cache/
+ascend_logs/
+tmp/

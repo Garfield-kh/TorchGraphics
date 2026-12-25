@@ -1,0 +1,44 @@
+{
+  "aloha_sim": [
+    "textured"
+  ],
+  "calvin": [
+    "textured"
+  ],
+  "guava": [
+    "textured"
+  ],
+  "libero": [
+    "textured"
+  ],
+  "libero_plus": [
+    "textured"
+  ],
+  "libero_pro": [
+    "textured"
+  ],
+  "maniskill2": [
+    "textured"
+  ],
+  "maniskill3": [
+    "textured"
+  ],
+  "metaworld": [
+    "textured"
+  ],
+  "robocasa": [
+    "textured"
+  ],
+  "robocasa_gr1": [
+    "textured"
+  ],
+  "robotwin": [
+    "textured"
+  ],
+  "simplerenv": [
+    "textured"
+  ],
+  "vlabench": [
+    "textured"
+  ]
+}

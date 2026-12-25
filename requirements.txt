@@ -1,0 +1,9 @@
+# Install platform-matched PyTorch (and torch-npu on Huawei Ascend) first.
+# See README.md and the official Ascend PyTorch-CANN compatibility table:
+#   https://gitcode.com/Ascend/pytorch/blob/master/COMPATIBILITY.en.md
+#
+# Reference host tested for this release:
+#   Ascend Atlas A2 (910B3, aarch64), Driver 25.5.1, CANN 8.5.2 (V100R001C25SPC005B220),
+#   Python 3.11.17, torch==2.10.0, torch-npu==2.10.0.
+numpy>=1.26.4,<3.0.0
+Pillow>=10.0.0

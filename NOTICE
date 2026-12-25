@@ -1,0 +1,41 @@
+TorchGraphics
+Copyright 2026 TorchGraphics Contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Trademark Notice
+----------------
+TorchGraphics is an independent, community-maintained open-source project built
+on PyTorch (BSD-style license). It is not affiliated with, sponsored by, or
+endorsed by The Linux Foundation or the PyTorch Foundation. PyTorch, the
+PyTorch logo, and related marks are trademarks of The Linux Foundation.
+
+Third-Party Attributions & Provenance
+-------------------------------------
+1. MuJoCo rendering conventions (Google DeepMind, Apache-2.0):
+   Texture mapping, material shading, shadow camera, and planar reflection rules
+   in `src/torchgraphics/exporters/` and `src/torchgraphics/pure_torch/` are
+   clean-room re-implementations following the public MuJoCo 3.2.2–3.3.2
+   rendering rules. No MuJoCo C/C++ source code is copied.
+
+2. Ascend C / ACLNN operator sources via Ascriptor (Apache-2.0):
+   The batched rasterization operator host/kernel C++ sources in
+   `src/torchgraphics/npu_raster/custom_op/project/op_host/` and `op_kernel/`
+   were generated with Ascriptor (Apache-2.0).
+
+3. Huawei CANN Toolkit build templates & Ascend C compatibility headers
+   (Huawei Technologies Co., Ltd., Apache-2.0):
+   - `src/torchgraphics/npu_raster/custom_op/project/CMakeLists.txt`,
+     `op_host/CMakeLists.txt`, `CMakePresets.json`, and `build.sh` are adapted
+     from the Huawei CANN 8.5.2 Ascend C custom-operator project template
+     (`tools/op_project_templates/ascendc/customize`).
+   - `src/torchgraphics/npu_raster/custom_op/project/op_kernel/tensorutils_cce.h`
+     includes guarded fallback declarations matching CANN Ascend C headers
+     (`basic_api/utils/kernel_utils_macros.h` and
+     `kernel_operator_common_impl.h`, Apache-2.0) for standalone compiler
+     compatibility; when building inside CANN, the toolkit's own headers take
+     precedence.
+   - No precompiled binaries or third-party packaging scripts (such as makeself)
+     are distributed in this repository. At build time,
+     `torchgraphics.npu_raster.custom_op.vendor` copies `cmake/` and `scripts/`
+     directly from the user's locally installed CANN toolkit.
