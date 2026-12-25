@@ -23,6 +23,7 @@ DRY_RUN="${DRY_RUN:-0}"
 
 export PYTHONPATH="$REPO_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONDONTWRITEBYTECODE=1
+export TORCH_DEVICE_BACKEND_AUTOLOAD=0
 
 CMD=("$PYTHON_BIN" -m unittest discover -s "$REPO_ROOT/tests" -p "test_*.py" -v)
 
